@@ -1,0 +1,27 @@
+<!doctype html><html lang="ms"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Analisis TaxQuest</title><style>body{max-width:850px;margin:auto;padding:24px;font:17px/1.5 system-ui;color:#19274a}button,input{font:inherit;padding:12px;background:#eef2ff;max-width:95%}section{background:#e4f5ef;padding:18px}p{overflow-wrap:anywhere}div[contenteditable]{border:1px solid #aab4d2;padding:14px;margin:10px 0;white-space:pre-wrap}@media print{nav,button{display:none}p{break-inside:avoid}}</style><nav><a href="index.html">TaxQuest</a><p>Pilih hanya fail sesi Hafiz dan Nabila untuk analisis ini. Fail diproses dalam pelayar sahaja. Perubahan hilang apabila halaman ditutup. Lengkapkan ruang laporan sebelum mencetak.</p><input id="files" type="file" multiple accept=".json"></nav><h1>Laporan ujian rintis TaxQuest · Hafiz dan Nabila</h1><div contenteditable>Tarikh, kelulusan pensyarah, tempat, sasaran, bilangan hadir dan kaedah sebenar — lengkapkan</div><main></main><div contenteditable>Pemerhatian — catat kesukaran sebenar dan bukti. Nyatakan jika cara pelaksanaan berbeza daripada protokol.</div><div contenteditable>Masalah, pindaan sebenar, tarikh dan bukti sebelum serta selepas — lengkapkan</div><p>Sebelum ujian, kumpulan menyelaraskan soalan dengan dua kes dan menambah item ketepatan serta daya tarikan. Ruang di atas khusus untuk tindakan selepas ujian.</p><button onclick="print()">Cetak atau simpan PDF</button>
+<script>
+const m=document.querySelector('main')
+function add(tag,t){let p=document.createElement(tag);p.textContent=t;m.append(p)}
+files.onchange=async()=>{m.innerHTML='';let rows=[],seen=new Set()
+for(let f of files.files){try{let o=JSON.parse(await f.text());if(o.versi!=="HN25")throw Error();let r=o.rekod;if(!Array.isArray(r)||r.length!==14||!/^P\d{2,3}$/.test(r[0])||seen.has(r[0])||!r.slice(1,4).every((x,i)=>Number.isInteger(x)&&x>=0&&x<=100&&x%(i===1?10:20)===0)||!r.slice(4,-2).every(x=>/^[1-5]$/.test(x)))throw Error();rows.push(r);seen.add(r[0])}catch{add('p','Diketepikan kerana versi berlainan, kod berulang atau data tidak sah — '+f.name)}}
+if(!rows.length)return add('p','Tiada pasangan lengkap.')
+let avg=i=>rows.reduce((a,r)=>a+Number(r[i]),0)/rows.length
+add('section','Pasangan lengkap '+rows.length+' • Pra '+avg(1).toFixed(1)+'% • Pasca '+avg(3).toFixed(1)+'% • Perubahan '+(avg(3)-avg(1)).toFixed(1)+' mata peratusan')
+let up=rows.filter(r=>r[3]>r[1]).length,same=rows.filter(r=>r[3]===r[1]).length
+add('p','Daripada '+rows.length+' pasangan lengkap, '+up+' meningkat, '+same+' kekal dan '+(rows.length-up-same)+' menurun. Purata kuiz ialah '+avg(2).toFixed(1)+'%. Skor kuiz tidak termasuk dalam perubahan pra dan pasca.')
+add('p','Peserta menjawab lima soalan pra, membaca flipbook, mencuba sepuluh soalan latihan dan menjawab lima soalan pasca. Setiap ujian membawa 100 markah. Semak pelaksanaan sebenar dengan catatan fasilitator.')
+add('h2','Purata maklum balas daripada 5')
+const labels=['Kejelasan arahan','Navigasi','Kegunaan contoh pemilihan borang','Kegunaan penjelasan jawapan','Kebolehbacaan','Keyakinan','Ketepatan kandungan menurut peserta','Daya tarikan']
+for(const size of [14,12]){
+let group=rows.filter(r=>r.length===size)
+if(!group.length)continue
+add('h2',(size===14?'Versi 8 item':'Versi lama 6 item')+' · n = '+group.length)
+labels.slice(0,size-6).forEach((x,i)=>add('p',(size===12&&i===1?'Kemudahan penggunaan':x)+' — '+(group.reduce((a,r)=>a+Number(r[i+4]),0)/group.length).toFixed(2)))
+}
+add('h2','Lima aspek penilaian')
+for(let [label,cols] of [['Ketepatan kandungan',[10]],['Navigasi',[5]],['Kejelasan',[4,8]],['Daya tarikan',[11]],['Kegunaan',[6,7,9]]])add('p',label+' — '+(cols.reduce((a,c)=>a+avg(c),0)/cols.length).toFixed(2)+' / 5')
+add('p','Setiap aspek menggunakan purata item berkaitan. Item 7 mengukur persepsi ketepatan. Sampel dalaman dan pengetahuan awal pembangun mengehadkan tafsiran. Perubahan skor tidak membuktikan kesan aktiviti secara berasingan.')
+add('h2','Rekod peserta')
+for(let r of rows)add('p',r[0]+' • Pra '+r[1]+'% • Kuiz '+r[2]+'% • Pasca '+r[3]+'% • Perubahan '+(r[3]-r[1])+' mata peratusan. Kesukaran — '+(r.at(-2)||'Tiada ulasan')+'. Cadangan — '+(r.at(-1)||'Tiada ulasan'))
+}
+</script></html>
